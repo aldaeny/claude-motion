@@ -161,6 +161,7 @@ Pair it with the official [Remotion agent skills](https://www.remotion.dev/docs/
 |---|---|
 | [**01 · Spending your effort**](examples/01-effort/) | Claude Code `/effort` explained. 22 s, one prompt + one revision. |
 | [**02 · لهجتنا ما تنترجم**](examples/02-iraqi/) | Four Iraqi dialect words that don't translate literally. 22.5 s, 1080×1080. |
+| [**03 · ماكو أحلى من البيت**](examples/03-iraqi-home/) | Four lines every Iraqi home says, and what they really mean. 23.2 s, 1080×1920. |
 | *yours?* | [Add it →](CONTRIBUTING.md) |
 
 ## Requirements
