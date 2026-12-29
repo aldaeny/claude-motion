@@ -42,25 +42,25 @@ jobs:
 
       - name: Render draft
         if: steps.mode.outputs.mode == 'review'
-        run: npm run draft:iraqi
+        run: npm run draft:home
 
       - name: Render final with sound
         if: steps.mode.outputs.mode == 'final'
-        run: npm run build:iraqi
+        run: npm run build:home
 
       - name: Contact sheets at every beat
         run: |
           if [ "${{ steps.mode.outputs.mode }}" = "final" ]; then
-            v=out/iraqi.mp4
+            v=out/iraqi-home.mp4
           else
-            v=out/draft-iraqi.mp4
+            v=out/draft-home.mp4
           fi
           echo "VIDEO=$v" >> "$GITHUB_ENV"
-          npm run sheet -- --video "$v" --timeline timeline-iraqi.json --cols 3 --rows 2 --size 540
+          npm run sheet -- --video "$v" --timeline timeline-iraqi-home.json --cols 3 --rows 1 --size 460
 
       - name: Waveform and loudness check
         if: steps.mode.outputs.mode == 'final'
-        run: npm run wave -- out/iraqi.mp4 --timeline timeline-iraqi.json
+        run: npm run wave -- out/iraqi-home.mp4 --timeline timeline-iraqi-home.json
 
       - name: Publish review images to render-output branch
         run: |
@@ -83,15 +83,16 @@ jobs:
           path: |
             out/sheets/beats-*.png
             out/wave.png
-            out/draft-iraqi.mp4
-            out/iraqi.mp4
+            out/draft-home.mp4
+            out/iraqi-home.mp4
           if-no-files-found: ignore
+
       - name: Publish final video as release asset
         if: steps.mode.outputs.mode == 'final'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release delete iraqi-latest --yes --cleanup-tag 2>/dev/null || true
-          gh release create iraqi-latest out/iraqi.mp4 \
-            --title "لهجتنا ما تنترجم — Iraqi dialect motion graphic" \
-            --notes "22.5 s · 1080×1080 · 60 fps · stereo −14 LUFS"
+          gh release delete iraqi-home-latest --yes --cleanup-tag 2>/dev/null || true
+          gh release create iraqi-home-latest out/iraqi-home.mp4 \
+            --title "ماكو أحلى من البيت — Iraqi home motion graphic" \
+            --notes "23.2 s · 1080×1920 · 60 fps · stereo −14 LUFS"

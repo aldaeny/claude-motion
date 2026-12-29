@@ -3,6 +3,7 @@ out/
 .remotion/
 public/sfx.wav
 public/iraqi.wav
+public/iraqi-home.wav
 __pycache__/
 .mcp.json
 .env
