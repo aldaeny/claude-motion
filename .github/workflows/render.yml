@@ -22,6 +22,9 @@ jobs:
         with:
           python-version: '3.11'
 
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+
       - name: Install dependencies
         run: npm install
 
@@ -48,10 +51,12 @@ jobs:
       - name: Contact sheets at every beat
         run: |
           if [ "${{ steps.mode.outputs.mode }}" = "final" ]; then
-            npm run sheet -- --video out/iraqi.mp4 --timeline timeline-iraqi.json
+            v=out/iraqi.mp4
           else
-            npm run sheet -- --video out/draft-iraqi.mp4 --timeline timeline-iraqi.json
+            v=out/draft-iraqi.mp4
           fi
+          echo "VIDEO=$v" >> "$GITHUB_ENV"
+          npm run sheet -- --video "$v" --timeline timeline-iraqi.json --cols 3 --rows 2 --size 540
 
       - name: Waveform and loudness check
         if: steps.mode.outputs.mode == 'final'
@@ -62,6 +67,7 @@ jobs:
           mkdir -p /tmp/pub
           cp out/sheets/beats-*.png /tmp/pub/
           if [ -f out/wave.png ]; then cp out/wave.png /tmp/pub/; fi
+          ffmpeg -loglevel error -y -ss 0 -i "$VIDEO" -frames:v 1 /tmp/pub/frame-0.png
           cd /tmp/pub
           git init -q -b render-output
           git add -A
@@ -80,7 +86,6 @@ jobs:
             out/draft-iraqi.mp4
             out/iraqi.mp4
           if-no-files-found: ignore
-
       - name: Publish final video as release asset
         if: steps.mode.outputs.mode == 'final'
         env:
