@@ -1,0 +1,50 @@
+{
+  "fps": 60,
+  "duration": 22.5,
+  "s0": {
+    "kicker": 0,
+    "line1": 0.1,
+    "line2": 0.8,
+    "sub": 1.45,
+    "exit": 2.7
+  },
+  "s1": {
+    "in": 3.1,
+    "literal": 3.55,
+    "strike": 4.15,
+    "meaning": 4.5,
+    "sub": 4.75,
+    "end": 6.5
+  },
+  "s2": {
+    "in": 6.5,
+    "literal": 6.95,
+    "strike": 7.55,
+    "meaning": 7.9,
+    "sub": 8.15,
+    "end": 9.9
+  },
+  "s3": {
+    "in": 9.9,
+    "literal": 10.35,
+    "strike": 10.95,
+    "meaning": 11.3,
+    "sub": 11.55,
+    "end": 13.3
+  },
+  "s4": {
+    "in": 13.3,
+    "literal": 13.75,
+    "strike": 14.55,
+    "meaning": 14.9,
+    "sub": 15.4,
+    "end": 16.7
+  },
+  "s5": {
+    "enter": 16.7,
+    "hit": 17.15,
+    "title1": 18.75,
+    "title2": 19.05,
+    "footer": 19.65
+  }
+}

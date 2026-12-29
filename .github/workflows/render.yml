@@ -1,0 +1,92 @@
+name: Render
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Pick mode from commit message
+        id: mode
+        run: |
+          if git log -1 --pretty=%B | grep -q '\[final\]'; then
+            echo "mode=final" >> "$GITHUB_OUTPUT"
+          else
+            echo "mode=review" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Render draft
+        if: steps.mode.outputs.mode == 'review'
+        run: npm run draft:iraqi
+
+      - name: Render final with sound
+        if: steps.mode.outputs.mode == 'final'
+        run: npm run build:iraqi
+
+      - name: Contact sheets at every beat
+        run: |
+          if [ "${{ steps.mode.outputs.mode }}" = "final" ]; then
+            npm run sheet -- --video out/iraqi.mp4 --timeline timeline-iraqi.json
+          else
+            npm run sheet -- --video out/draft-iraqi.mp4 --timeline timeline-iraqi.json
+          fi
+
+      - name: Waveform and loudness check
+        if: steps.mode.outputs.mode == 'final'
+        run: npm run wave -- out/iraqi.mp4 --timeline timeline-iraqi.json
+
+      - name: Publish review images to render-output branch
+        run: |
+          mkdir -p /tmp/pub
+          cp out/sheets/beats-*.png /tmp/pub/
+          if [ -f out/wave.png ]; then cp out/wave.png /tmp/pub/; fi
+          cd /tmp/pub
+          git init -q -b render-output
+          git add -A
+          git -c user.name='github-actions[bot]' \
+              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -qm "render $GITHUB_SHA"
+          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" render-output
+
+      - name: Upload render artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: render
+          path: |
+            out/sheets/beats-*.png
+            out/wave.png
+            out/draft-iraqi.mp4
+            out/iraqi.mp4
+          if-no-files-found: ignore
+
+      - name: Publish final video as release asset
+        if: steps.mode.outputs.mode == 'final'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete iraqi-latest --yes --cleanup-tag 2>/dev/null || true
+          gh release create iraqi-latest out/iraqi.mp4 \
+            --title "لهجتنا ما تنترجم — Iraqi dialect motion graphic" \
+            --notes "22.5 s · 1080×1080 · 60 fps · stereo −14 LUFS"
