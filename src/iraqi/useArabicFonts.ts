@@ -14,7 +14,7 @@ export const useArabicFonts = () => {
       FACES.map(async ([family, file, descriptors]) => {
         const face = new FontFace(family, `url(${staticFile(file)})`, descriptors);
         await face.load();
-        document.fonts.add(face);
+        (document.fonts as unknown as {add: (font: FontFace) => void}).add(face);
       }),
     ).then((results) => {
       for (const r of results) {
