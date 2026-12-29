@@ -197,8 +197,8 @@ export const Finale: React.FC<{t: number; frame: number}> = ({t, frame}) => {
               direction: 'rtl',
               fontFamily: F.sans,
               fontWeight: 600,
-              fontSize: 30,
-              color: C.muted,
+              fontSize: 32,
+              color: C.creamDim,
               opacity: footCap,
             }}
           >
